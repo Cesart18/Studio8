@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { company } from '../data/products';
+
+interface Props {
+	title?: string;
+	pageTitle?: string;
+	subtitle?: string;
+	showHeaderSubtitle?: boolean;
+}
+
+const {
+	title = `${company.name} — Paper Lab`,
+	pageTitle,
+	subtitle = `Ref: ${company.tagline} / Est. ${company.established}`,
+	showHeaderSubtitle = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="Studio8 — Papelería e insumos de impresión de alta calidad." />
+		<title>{pageTitle ?? title}</title>
+	</head>
+	<body>
+		<Header title={company.name} subtitle={showHeaderSubtitle ? subtitle : undefined} />
+		<main class="container main-content">
+			<slot />
+		</main>
+		<footer class="site-footer">
+			<div class="container">
+				<hr class="divider" />
+				<p class="bullet-line footer-note">{company.note}</p>
+				<p class="bullet-line footer-note">{company.footer}</p>
+			</div>
+		</footer>
+	</body>
+</html>
+
+<style>
+	.main-content {
+		padding-bottom: 3rem;
+		min-height: 60vh;
+	}
+
+	.site-footer {
+		padding-bottom: 2rem;
+	}
+
+	.footer-note {
+		margin: 0.5rem 0;
+		font-size: 0.75rem;
+		letter-spacing: 0.05em;
+		opacity: 0.75;
+	}
+</style>

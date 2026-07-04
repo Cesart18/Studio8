@@ -1,0 +1,392 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { company, products, productTypes } from '../data/products';
+
+const initialQuery = Astro.url.searchParams.get('q') ?? '';
+---
+
+<Layout pageTitle={`${company.name} — Productos`}>
+	<div class="page-header">
+		<h2 class="page-title">Lista de Precios</h2>
+		<p class="meta-text">Catálogo completo de productos</p>
+	</div>
+
+	<div class="catalog-toolbar">
+		<div class="filters-row">
+			<div class="filter-group">
+				<label for="filter-type" class="filter-label">Tipo</label>
+				<select id="filter-type" class="select-field">
+					<option value="">Todos</option>
+					{productTypes.map((t) => (
+						<option value={t.value}>{t.label}</option>
+					))}
+				</select>
+			</div>
+
+			<div class="filter-group">
+				<label for="filter-min" class="filter-label">Precio mín.</label>
+				<input type="number" id="filter-min" class="input-field price-input" placeholder="0" min="0" step="0.01" />
+			</div>
+
+			<div class="filter-group">
+				<label for="filter-max" class="filter-label">Precio máx.</label>
+				<input type="number" id="filter-max" class="input-field price-input" placeholder="∞" min="0" step="0.01" />
+			</div>
+
+			<div class="filter-group">
+				<label for="sort-price" class="filter-label">Ordenar</label>
+				<select id="sort-price" class="select-field">
+					<option value="asc">Precio: menor a mayor</option>
+					<option value="desc">Precio: mayor a menor</option>
+					<option value="name">Nombre A–Z</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="view-toggle" role="group" aria-label="Vista">
+			<button type="button" class="view-btn active" data-view="list" aria-pressed="true" title="Vista lista">
+				<span aria-hidden="true">≡</span> Lista
+			</button>
+			<button type="button" class="view-btn" data-view="grid" aria-pressed="false" title="Vista columnas">
+				<span aria-hidden="true">⊞</span> Columnas
+			</button>
+		</div>
+	</div>
+
+	<p id="results-count" class="results-count meta-text"></p>
+
+	<div id="product-list" class="products-list" data-view="list"></div>
+	<div id="product-grid" class="products-grid hidden" data-view="grid"></div>
+
+	<p id="no-results" class="no-results hidden">
+		<span class="bullet-line">No se encontraron productos con los filtros seleccionados.</span>
+	</p>
+</Layout>
+
+<script define:vars={{ products, productTypes, initialQuery }}>
+	const listEl = document.getElementById('product-list');
+	const gridEl = document.getElementById('product-grid');
+	const noResultsEl = document.getElementById('no-results');
+	const countEl = document.getElementById('results-count');
+	const filterType = document.getElementById('filter-type');
+	const filterMin = document.getElementById('filter-min');
+	const filterMax = document.getElementById('filter-max');
+	const sortPrice = document.getElementById('sort-price');
+	const viewBtns = document.querySelectorAll('.view-btn');
+	const globalSearch = document.getElementById('global-search');
+
+	let currentView = 'list';
+
+	function formatPriceLocal(price) {
+		return `$ ${price.toFixed(2).replace('.', ',')}`;
+	}
+
+	function getTypeLabelLocal(type) {
+		return productTypes.find((t) => t.value === type)?.label ?? type;
+	}
+
+	function getSearchQuery() {
+		return (globalSearch?.value ?? initialQuery ?? '').trim().toLowerCase();
+	}
+
+	function filterProducts() {
+		const query = getSearchQuery();
+		const type = filterType.value;
+		const min = filterMin.value ? parseFloat(filterMin.value) : null;
+		const max = filterMax.value ? parseFloat(filterMax.value) : null;
+		const sort = sortPrice.value;
+
+		let filtered = products.filter((p) => {
+			if (query && !p.name.toLowerCase().includes(query)) return false;
+			if (type && p.type !== type) return false;
+			if (min !== null && p.price < min) return false;
+			if (max !== null && p.price > max) return false;
+			return true;
+		});
+
+		filtered.sort((a, b) => {
+			if (sort === 'asc') return a.price - b.price;
+			if (sort === 'desc') return b.price - a.price;
+			return a.name.localeCompare(b.name);
+		});
+
+		return filtered;
+	}
+
+	function renderListItem(product) {
+		return `
+			<article class="product-list-item">
+				<div class="leader-row">
+					<span class="list-bullet">&gt;</span>
+					<span class="leader-name">${product.name}</span>
+					<span class="leader-dots">${'.'.repeat(80)}</span>
+					<span class="leader-price">${formatPriceLocal(product.price)}</span>
+				</div>
+			</article>
+		`;
+	}
+
+	function renderGridItem(product) {
+		return `
+			<article class="product-card">
+				<span class="card-type meta-text">${getTypeLabelLocal(product.type)}</span>
+				<h3 class="card-name">${product.name}</h3>
+				<p class="card-price">${formatPriceLocal(product.price)}</p>
+			</article>
+		`;
+	}
+
+	function render() {
+		const filtered = filterProducts();
+		const count = filtered.length;
+
+		countEl.textContent = `${count} producto${count !== 1 ? 's' : ''}`;
+
+		if (count === 0) {
+			listEl.innerHTML = '';
+			gridEl.innerHTML = '';
+			noResultsEl.classList.remove('hidden');
+		} else {
+			noResultsEl.classList.add('hidden');
+			listEl.innerHTML = filtered.map(renderListItem).join('');
+			gridEl.innerHTML = filtered.map(renderGridItem).join('');
+		}
+
+		listEl.classList.toggle('hidden', currentView !== 'list');
+		gridEl.classList.toggle('hidden', currentView !== 'grid');
+	}
+
+	function setView(view) {
+		currentView = view;
+		viewBtns.forEach((btn) => {
+			const isActive = btn.dataset.view === view;
+			btn.classList.toggle('active', isActive);
+			btn.setAttribute('aria-pressed', String(isActive));
+		});
+		render();
+	}
+
+	filterType.addEventListener('change', render);
+	filterMin.addEventListener('input', render);
+	filterMax.addEventListener('input', render);
+	sortPrice.addEventListener('change', render);
+
+	globalSearch?.addEventListener('input', render);
+
+	viewBtns.forEach((btn) => {
+		btn.addEventListener('click', () => setView(btn.dataset.view));
+	});
+
+	if (globalSearch && initialQuery) {
+		globalSearch.value = initialQuery;
+	}
+
+	render();
+</script>
+
+<style>
+	.page-header {
+		margin-bottom: 1.5rem;
+	}
+
+	.page-title {
+		font-size: 0.85rem;
+		font-weight: normal;
+		letter-spacing: 0.35em;
+		text-transform: uppercase;
+		text-align: center;
+		margin: 0 0 0.5rem;
+	}
+
+	.catalog-toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: 1rem;
+		margin-bottom: 1rem;
+		padding: 1rem;
+		background: var(--color-accent);
+	}
+
+	.filters-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		flex: 1;
+	}
+
+	.filter-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		min-width: 120px;
+	}
+
+	.filter-label {
+		font-size: 0.65rem;
+		letter-spacing: 0.15em;
+		text-transform: uppercase;
+		opacity: 0.7;
+	}
+
+	.price-input {
+		width: 100px;
+	}
+
+	.view-toggle {
+		display: flex;
+		gap: 0;
+		border: 1px solid var(--color-border);
+	}
+
+	.view-btn {
+		padding: 0.55rem 0.85rem;
+		border: none;
+		background: var(--color-bg);
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		transition: background 0.2s;
+	}
+
+	.view-btn + .view-btn {
+		border-left: 1px solid var(--color-border);
+	}
+
+	.view-btn.active {
+		background: var(--color-text);
+		color: var(--color-bg);
+	}
+
+	.view-btn:hover:not(.active) {
+		background: var(--color-accent);
+	}
+
+	.results-count {
+		margin: 0 0 1rem;
+	}
+
+	.products-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+
+	:global(.product-list-item) {
+		padding: 0.15rem 0;
+	}
+
+	:global(.product-list-item .leader-row) {
+		display: flex;
+		align-items: baseline;
+		width: 100%;
+		gap: 0.35rem;
+		font-size: 0.88rem;
+	}
+
+	:global(.list-bullet) {
+		flex-shrink: 0;
+	}
+
+	:global(.leader-name) {
+		flex-shrink: 0;
+		max-width: 55%;
+	}
+
+	:global(.leader-dots) {
+		flex: 1;
+		overflow: hidden;
+		white-space: nowrap;
+		letter-spacing: 0.12em;
+		opacity: 0.3;
+		font-size: 0.7rem;
+		min-width: 0.5rem;
+	}
+
+	:global(.leader-price) {
+		flex-shrink: 0;
+	}
+
+	.products-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		gap: 1rem;
+	}
+
+	:global(.product-card) {
+		border: 1px solid var(--color-border);
+		padding: 1.25rem 1rem;
+		background: var(--color-bg);
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		transition: background 0.2s;
+	}
+
+	:global(.product-card:hover) {
+		background: var(--color-accent);
+	}
+
+	:global(.card-type) {
+		text-transform: uppercase;
+		font-size: 0.6rem;
+		letter-spacing: 0.15em;
+	}
+
+	:global(.card-name) {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: normal;
+		line-height: 1.4;
+		flex: 1;
+	}
+
+	:global(.card-price) {
+		margin: 0;
+		font-size: 0.95rem;
+		letter-spacing: 0.05em;
+	}
+
+	.hidden {
+		display: none !important;
+	}
+
+	.no-results {
+		padding: 2rem 0;
+		text-align: center;
+		opacity: 0.7;
+	}
+
+	@media (max-width: 600px) {
+		.catalog-toolbar {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.filters-row {
+			flex-direction: column;
+		}
+
+		.filter-group {
+			width: 100%;
+		}
+
+		.price-input {
+			width: 100%;
+		}
+
+		.view-toggle {
+			align-self: flex-start;
+		}
+
+		:global(.leader-name) {
+			max-width: 45%;
+			font-size: 0.8rem;
+		}
+	}
+</style>

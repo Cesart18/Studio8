@@ -1,0 +1,22 @@
+---
+interface Props { 
+  label: string;
+  onClick: () => void;
+
+}
+
+const { label, onClick} = Astro.props;
+---
+
+<button onClick={onClick}> {label}</button>
+<style>
+    button {
+        background-color: #000;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 5px;
+    }
+    button:hover {
+        background-color: #333;
+    }
+</style>

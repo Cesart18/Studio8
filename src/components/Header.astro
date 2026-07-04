@@ -1,0 +1,108 @@
+---
+import { company } from '../data/products';
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+}
+
+const { title = company.name, subtitle } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+	<div class="container">
+		<div class="header-top">
+			<a href="/" class="brand">
+				<h1 class="brand-title">{title}</h1>
+				{subtitle && <p class="meta-text brand-sub">{subtitle}</p>}
+			</a>
+			<nav class="nav" aria-label="Principal">
+				<a href="/" class:list={['nav-link', { active: currentPath === '/' }]}>Inicio</a>
+				<a href="/productos" class:list={['nav-link', { active: currentPath === '/productos' }]}>Productos</a>
+			</nav>
+		</div>
+
+		<hr class="divider" />
+
+		<form class="search-form" action="/productos" method="get" role="search">
+			<label for="global-search" class="sr-only">Buscar productos</label>
+			<span class="search-prefix" aria-hidden="true">&gt;</span>
+			<input
+				type="search"
+				id="global-search"
+				name="q"
+				class="input-field search-input"
+				placeholder="Buscar productos..."
+				value={Astro.url.searchParams.get('q') ?? ''}
+				autocomplete="off"
+			/>
+		</form>
+	</div>
+</header>
+
+<style>
+	.site-header {
+		padding: 2rem 0 1rem;
+	}
+
+	.header-top {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.brand {
+		text-decoration: none;
+	}
+
+	.brand-title {
+		margin: 0;
+		font-size: 1.1rem;
+		font-weight: normal;
+		letter-spacing: 0.35em;
+		text-transform: uppercase;
+	}
+
+	.brand-sub {
+		margin: 0.35rem 0 0;
+	}
+
+	.nav {
+		display: flex;
+		gap: 1.5rem;
+		padding-top: 0.25rem;
+	}
+
+	.nav-link {
+		font-size: 0.75rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		text-decoration: none;
+		opacity: 0.5;
+		transition: opacity 0.2s;
+	}
+
+	.nav-link:hover,
+	.nav-link.active {
+		opacity: 1;
+	}
+
+	.search-form {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.5rem;
+	}
+
+	.search-prefix {
+		font-size: 0.85rem;
+		flex-shrink: 0;
+	}
+
+	.search-input {
+		flex: 1;
+	}
+</style>

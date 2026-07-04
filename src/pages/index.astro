@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { company } from '../data/products';
+---
+
+<Layout pageTitle={`${company.name} — Inicio`}>
+	<section class="hero">
+		<p class="meta-text doc-ref">Ref: {company.tagline} / Est. {company.established}</p>
+		<h2 class="hero-title">Papelería e insumos<br />de impresión premium</h2>
+		<hr class="divider" />
+	</section>
+
+	<section class="about">
+		<p class="about-label meta-text">Sobre nosotros</p>
+		<p class="about-text">{company.description}</p>
+
+		<ul class="features">
+			<li class="bullet-line">Papeles fotográficos, adhesivos y sublimación</li>
+			<li class="bullet-line">Bobinas y materiales DTF</li>
+			<li class="bullet-line">Tintas y accesorios para impresión</li>
+			<li class="bullet-line">Precios en USD — productos de alta calidad</li>
+		</ul>
+	</section>
+
+	<section class="cta">
+		<h3 class="section-title">Contáctanos</h3>
+		<div class="cta-buttons">
+			<a
+				href={company.mercadolibre}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-accent"
+			>
+				Ver en MercadoLibre
+			</a>
+			<a
+				href={`https://wa.me/${company.whatsapp}?text=${encodeURIComponent(company.whatsappMessage)}`}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="btn btn-whatsapp"
+			>
+				WhatsApp
+			</a>
+		</div>
+		<p class="meta-text cta-note">Consulta disponibilidad y precios al mayor directamente por WhatsApp.</p>
+	</section>
+
+	<section class="quick-link">
+		<a href="/productos" class="btn">Ver catálogo completo</a>
+	</section>
+</Layout>
+
+<style>
+	.hero {
+		margin-bottom: 2.5rem;
+	}
+
+	.doc-ref {
+		margin: 0 0 1rem;
+	}
+
+	.hero-title {
+		font-size: 1.5rem;
+		font-weight: normal;
+		letter-spacing: 0.08em;
+		line-height: 1.4;
+		margin: 0;
+	}
+
+	.about {
+		margin-bottom: 2.5rem;
+	}
+
+	.about-label {
+		margin: 0 0 0.75rem;
+		text-transform: uppercase;
+	}
+
+	.about-text {
+		margin: 0 0 1.5rem;
+		font-size: 0.95rem;
+		line-height: 1.7;
+		max-width: 540px;
+	}
+
+	.features {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	.cta {
+		margin-bottom: 2.5rem;
+	}
+
+	.cta-buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem;
+		justify-content: center;
+		margin-bottom: 1rem;
+	}
+
+	.cta-note {
+		text-align: center;
+		margin: 0;
+	}
+
+	.quick-link {
+		text-align: center;
+		padding-top: 1rem;
+	}
+</style>
